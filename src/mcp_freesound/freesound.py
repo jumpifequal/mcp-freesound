@@ -6,6 +6,8 @@ import json
 import logging
 import re
 import shutil
+import tempfile
+import time
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -92,16 +94,24 @@ class FreesoundClient:
         ):
             raise FreesoundError(f"Refusing to download from untrusted URL host '{host}'.")
         request = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
-        destination.parent.mkdir(parents=True, exist_ok=True)
-        tmp = destination.with_suffix(destination.suffix + ".part")
+        tmp = None
         try:
-            with urllib.request.urlopen(request, timeout=self.timeout) as response, tmp.open("wb") as fh:
+            destination.parent.mkdir(parents=True, exist_ok=True)
+            with (
+                urllib.request.urlopen(request, timeout=self.timeout) as response,
+                tempfile.NamedTemporaryFile(dir=destination.parent, suffix=".part", delete=False) as fh,
+            ):
+                tmp = Path(fh.name)
                 shutil.copyfileobj(response, fh)
-            tmp.replace(destination)
-        except (urllib.error.URLError, OSError, TimeoutError) as exc:
-            tmp.unlink(missing_ok=True)
+                size = fh.tell()
+            _publish_preview(tmp, destination)
+            tmp = None
+        except OSError as exc:
             raise FreesoundError(f"Download failed: {exc}") from exc
-        return destination.stat().st_size
+        finally:
+            if tmp is not None:
+                tmp.unlink(missing_ok=True)
+        return size
 
     # ---------------------------------------------------------------- endpoints
     def search(self, **params: Any) -> dict:
@@ -136,6 +146,19 @@ class FreesoundClient:
 
     def usage(self, num_days: int = 7) -> dict:
         return self.get("usage/", {"num_days": num_days})
+
+
+def _publish_preview(source: Path, destination: Path) -> None:
+    # Windows can refuse an atomic replacement while another process replaces or reads the target.
+    max_attempts = 6
+    for attempt in range(max_attempts):
+        try:
+            source.replace(destination)
+            return
+        except PermissionError as exc:
+            if getattr(exc, "winerror", None) not in (5, 32, 33) or attempt == max_attempts - 1:
+                raise
+            time.sleep(0.01 * 2**attempt)
 
 
 def _quote_segment(value: str) -> str:

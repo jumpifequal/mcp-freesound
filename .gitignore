@@ -39,6 +39,9 @@ Thumbs.db
 # Claude Code local files
 .claude/
 
+# Codex MCP configuration with machine-specific paths
+/.codex/config.toml
+
 # Local test environment and outputs
 test/.venv/
 test/_out/

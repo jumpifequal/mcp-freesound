@@ -4,6 +4,7 @@ Run from the project root:
     python -m pytest -p no:cacheprovider --basetemp=test/_out/pytest test
 """
 
+import io
 import json
 import os
 import subprocess
@@ -11,6 +12,7 @@ import sys
 import threading
 import urllib.error
 import urllib.request
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import pytest
@@ -130,6 +132,74 @@ def test_attribution_and_download(tmp_path):
 def test_download_only_from_freesound_hosts(tmp_path):
     with pytest.raises(FreesoundError):
         FreesoundClient("k").download("https://example.com/x.mp3", tmp_path / "a")
+
+
+@pytest.mark.parametrize("first_copy_fails", [False, True])
+def test_concurrent_downloads_of_same_preview(tmp_path, monkeypatch, first_copy_fails):
+    client = FreesoundClient("k")
+    url = SOUND["previews"]["preview-hq-mp3"]
+    destination = tmp_path / "1_Rain.mp3"
+    destination.write_bytes(b"previous preview")
+    preview = b"complete preview"
+    first_copy_paused = threading.Event()
+    resume_first_copy = threading.Event()
+
+    class PausedResponse(io.BytesIO):
+        def read(self, size=-1):
+            if self.tell():
+                # The first download has written its bytes but has yet to publish them.
+                first_copy_paused.set()
+                assert resume_first_copy.wait(timeout=5)
+                if first_copy_fails:
+                    raise OSError("connection interrupted")
+            return super().read(size)
+
+    responses = iter((PausedResponse(preview), io.BytesIO(preview)))
+    monkeypatch.setattr(urllib.request, "urlopen", lambda *args, **kwargs: next(responses))
+
+    with ThreadPoolExecutor(max_workers=2) as executor:
+        first = executor.submit(client.download, url, destination)
+        try:
+            assert first_copy_paused.wait(timeout=5)
+            assert destination.read_bytes() == b"previous preview"
+            second = executor.submit(client.download, url, destination)
+            assert second.result(timeout=5) == len(preview)
+            assert destination.read_bytes() == preview
+        finally:
+            resume_first_copy.set()
+        if first_copy_fails:
+            with pytest.raises(FreesoundError, match="connection interrupted"):
+                first.result(timeout=5)
+        else:
+            assert first.result(timeout=5) == len(preview)
+
+    assert destination.read_bytes() == preview
+    assert list(tmp_path.iterdir()) == [destination]
+
+
+def test_download_retries_windows_replace_conflict(tmp_path, monkeypatch):
+    client = FreesoundClient("k")
+    url = SOUND["previews"]["preview-hq-mp3"]
+    destination = tmp_path / "1_Rain.mp3"
+    preview = b"complete preview"
+    replace = Path.replace
+    attempts = []
+
+    def replace_once_busy(source, target):
+        attempts.append(source)
+        if len(attempts) == 1:
+            error = PermissionError("destination is busy")
+            error.winerror = 5
+            raise error
+        return replace(source, target)
+
+    monkeypatch.setattr(urllib.request, "urlopen", lambda *args, **kwargs: io.BytesIO(preview))
+    monkeypatch.setattr(Path, "replace", replace_once_busy)
+
+    assert client.download(url, destination) == len(preview)
+    assert len(attempts) == 2 and attempts[0] == attempts[1]
+    assert destination.read_bytes() == preview
+    assert list(tmp_path.iterdir()) == [destination]
 
 
 # --------------------------------------------------------------------- config / cli
