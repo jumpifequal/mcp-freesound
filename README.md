@@ -89,7 +89,7 @@ More detail in [docs/architecture.md](docs/architecture.md).
 ## Quick start
 
 ```bash
-git clone https://github.com/jumpnotequal/mcp-freesound.git
+git clone https://github.com/jumpifequal/mcp-freesound.git
 cd mcp-freesound
 python mcp-freesound.py gui        # paste your API key, click "Test key", then "Save"
 python mcp-freesound.py check      # optional: verify the key from the command line
@@ -106,14 +106,14 @@ installers; on Debian/Ubuntu install `python3-tk`.
 **Option A: run from a clone (no installation)**
 
 ```bash
-git clone https://github.com/jumpnotequal/mcp-freesound.git
+git clone https://github.com/jumpifequal/mcp-freesound.git
 python mcp-freesound/mcp-freesound.py --help
 ```
 
 **Option B: install with pip** (adds the `mcp-freesound` and `mcp-freesound-gui` commands)
 
 ```bash
-pip install git+https://github.com/jumpnotequal/mcp-freesound.git
+pip install git+https://github.com/jumpifequal/mcp-freesound.git
 mcp-freesound --help
 ```
 
@@ -198,6 +198,14 @@ mcp-freesound serve --transport http --host 0.0.0.0 --port 8443 \
 `--insecure-no-auth` turns authentication off. Use it only for local tests.
 
 ## Client setup
+
+### Claude Desktop extension on Windows
+
+Download `mcp-freesound-<version>-windows-Claude.mcpb` from [GitHub Releases](https://github.com/jumpifequal/mcp-freesound/releases/latest). Open **Settings → Desktop app → Extensions → Advanced settings → Install Extension** in Claude Desktop and select the file. The extension uses Python 3.10 or later on `PATH`.
+
+Leave the optional **Freesound API key** field empty to use `FREESOUND_API_KEY` from the Windows user or system environment settings. A key entered in Claude takes precedence. You can also choose a folder for saved previews.
+
+To build the bundle from source, run `./packaging/mcpb/build.ps1` in PowerShell with Python and Node.js/npm available. The script writes the bundle to `dist/`.
 
 **Claude Desktop, stdio** (`claude_desktop_config.json`, or use the GUI button):
 

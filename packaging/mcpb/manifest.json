@@ -1,0 +1,51 @@
+{
+  "manifest_version": "0.3",
+  "name": "mcp-freesound",
+  "display_name": "Freesound",
+  "version": "1.0.0",
+  "description": "Search Freesound, check audio licenses, and download previews.",
+  "author": {
+    "name": "jumpnotequal"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/jumpifequal/mcp-freesound"
+  },
+  "license": "MIT",
+  "icon": "logo.png",
+  "compatibility": {
+    "platforms": ["win32"],
+    "runtimes": {
+      "python": ">=3.10"
+    }
+  },
+  "server": {
+    "type": "python",
+    "entry_point": "mcp-freesound.py",
+    "mcp_config": {
+      "command": "python",
+      "args": ["-B", "${__dirname}/mcp-freesound.py", "serve", "--transport", "stdio"],
+      "env": {
+        "FREESOUND_API_KEY": "${user_config.api_key}",
+        "MCP_FREESOUND_DOWNLOAD_DIR": "${user_config.download_dir}"
+      }
+    }
+  },
+  "user_config": {
+    "api_key": {
+      "type": "string",
+      "title": "Freesound API key",
+      "description": "Leave blank to use FREESOUND_API_KEY from your Windows user or system settings.",
+      "sensitive": true,
+      "required": false,
+      "default": ""
+    },
+    "download_dir": {
+      "type": "directory",
+      "title": "Preview download folder",
+      "description": "Optionally choose where to save preview files. The standard fallback is Downloads/freesound.",
+      "required": false,
+      "default": ""
+    }
+  }
+}

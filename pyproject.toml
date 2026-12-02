@@ -30,10 +30,10 @@ classifiers = [
 dependencies = []
 
 [project.urls]
-Homepage = "https://github.com/jumpnotequal/mcp-freesound"
-Repository = "https://github.com/jumpnotequal/mcp-freesound"
-Issues = "https://github.com/jumpnotequal/mcp-freesound/issues"
-Changelog = "https://github.com/jumpnotequal/mcp-freesound/blob/main/CHANGELOG.md"
+Homepage = "https://github.com/jumpifequal/mcp-freesound"
+Repository = "https://github.com/jumpifequal/mcp-freesound"
+Issues = "https://github.com/jumpifequal/mcp-freesound/issues"
+Changelog = "https://github.com/jumpifequal/mcp-freesound/blob/main/CHANGELOG.md"
 
 [project.scripts]
 mcp-freesound = "mcp_freesound.cli:main"

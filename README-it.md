@@ -89,7 +89,7 @@ Dettagli in [docs/architecture.md](docs/architecture.md) (in inglese).
 ## Avvio rapido
 
 ```bash
-git clone https://github.com/jumpnotequal/mcp-freesound.git
+git clone https://github.com/jumpifequal/mcp-freesound.git
 cd mcp-freesound
 python mcp-freesound.py gui        # incolla la API key, "Test key", poi "Save"
 python mcp-freesound.py check      # facoltativo: verifica la chiave da riga di comando
@@ -106,14 +106,14 @@ su Debian/Ubuntu installa `python3-tk`.
 **Opzione A: esecuzione da clone (nessuna installazione)**
 
 ```bash
-git clone https://github.com/jumpnotequal/mcp-freesound.git
+git clone https://github.com/jumpifequal/mcp-freesound.git
 python mcp-freesound/mcp-freesound.py --help
 ```
 
 **Opzione B: installazione con pip** (aggiunge i comandi `mcp-freesound` e `mcp-freesound-gui`)
 
 ```bash
-pip install git+https://github.com/jumpnotequal/mcp-freesound.git
+pip install git+https://github.com/jumpifequal/mcp-freesound.git
 mcp-freesound --help
 ```
 
@@ -199,6 +199,14 @@ mcp-freesound serve --transport http --host 0.0.0.0 --port 8443 \
 `--insecure-no-auth` disattiva l'autenticazione: usalo solo per test in locale.
 
 ## Configurazione dei client
+
+### Estensione Claude Desktop su Windows
+
+Scarica `mcp-freesound-<version>-windows-Claude.mcpb` da [GitHub Releases](https://github.com/jumpifequal/mcp-freesound/releases/latest). In Claude Desktop, apri **Settings → Desktop app → Extensions → Advanced settings → Install Extension** e seleziona il file. L'estensione usa Python 3.10 o successivo disponibile nel `PATH`.
+
+Lascia vuoto il campo facoltativo **Freesound API key** per usare `FREESOUND_API_KEY` dalle variabili di ambiente utente o di sistema di Windows. Una chiave inserita in Claude ha precedenza. Puoi anche scegliere la cartella in cui salvare le anteprime.
+
+Per generare il bundle dai sorgenti, esegui `./packaging/mcpb/build.ps1` in PowerShell con Python e Node.js/npm disponibili. Lo script salva il bundle in `dist/`.
 
 **Claude Desktop, stdio** (`claude_desktop_config.json`, oppure usa il pulsante della GUI):
 

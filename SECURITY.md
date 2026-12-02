@@ -3,7 +3,7 @@
 ## Reporting a vulnerability
 
 Please report vulnerabilities privately through
-[GitHub Security Advisories](https://github.com/jumpnotequal/mcp-freesound/security/advisories/new)
+[GitHub Security Advisories](https://github.com/jumpifequal/mcp-freesound/security/advisories/new)
 instead of opening a public issue. You will get an answer as soon as possible.
 
 ## Hardening notes
